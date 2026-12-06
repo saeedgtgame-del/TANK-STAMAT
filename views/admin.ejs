@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>مدیریت | تانک ستامت</title><link rel="stylesheet" href="/style.css"></head>
+<body><main class="wrap narrow">
+  <header class="top"><a class="back" href="/">← صفحه اصلی</a><div class="brand"><span class="coin">T</span><strong>پنل مدیریت</strong></div></header>
+  <section class="panel">
+    <h1>مدیریت تانک ستامت</h1>
+    <% if (error) { %><div class="alert error"><%= error %></div><% } %>
+    <% if (message) { %><div class="alert success"><%= message %></div><% } %>
+    <% if (!loggedIn) { %>
+      <p class="muted">برای تغییر قیمت یا رمز عبور، وارد حساب مدیر شوید.</p>
+      <form method="post" action="/api/login"><label>رمز مدیریت</label><input type="password" name="password" autocomplete="current-password" required><button>ورود به پنل</button></form>
+    <% } else { %>
+      <div class="current">قیمت فعلی: <strong id="currentPrice">در حال دریافت...</strong></div>
+      <form method="post" action="/api/price"><label>قیمت جدید (تومان)</label><input name="price" inputmode="numeric" pattern="[0-9۰-۹٬, ]+" placeholder="مثلاً ۳۰۰۰۰۰" required><button>ثبت قیمت جدید</button></form>
+      <hr>
+      <h2>تغییر رمز مدیریت</h2>
+      <form method="post" action="/api/password">
+        <label>رمز فعلی</label><input type="password" name="currentPassword" autocomplete="current-password" required>
+        <label>رمز جدید (حداقل ۱۲ نویسه)</label><input type="password" name="newPassword" minlength="12" autocomplete="new-password" required>
+        <button class="secondary">تغییر رمز عبور</button>
+      </form>
+      <form method="post" action="/api/logout"><button class="logout">خروج از مدیریت</button></form>
+    <% } %>
+  </section>
+</main>
+<% if (loggedIn) { %><script>fetch('/api/state').then(r=>r.json()).then(s=>document.getElementById('currentPrice').textContent=Number(s.price).toLocaleString('en-US')+' تومان');</script><% } %>
+</body></html>
