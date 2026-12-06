@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#160d2b">
+  <title>تانک ستامت | قیمت رسمی</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><div class="brand"><span class="coin">T</span><div><strong>TANK STAMAT</strong><small>سامانه نمایش قیمت</small></div></div><a class="admin-link" href="/admin">مدیریت</a></header>
+    <section class="hero">
+      <div class="eyebrow">قیمت ثبت‌شده در سامانه</div>
+      <h1>قیمت هر واحد تانک ستامت</h1>
+      <div class="price" id="price"><%= Number(price).toLocaleString('en-US') %></div>
+      <div class="currency">تومان</div>
+      <div class="live"><span class="dot"></span> قیمت مشترک و به‌روز برای همه دستگاه‌ها</div>
+      <p class="updated">آخرین به‌روزرسانی: <span id="updated"><%= new Date(updatedAt).toLocaleString('fa-IR') %></span></p>
+    </section>
+    <section class="notice"><strong>توجه</strong><p>این صفحه فقط قیمت ثبت‌شده توسط مدیر را نمایش می‌دهد. نمایش قیمت به‌تنهایی به معنی ارزش‌گذاری مستقل، تضمین سود یا امکان خریدوفروش نیست.</p></section>
+    <section class="history"><h2>تغییرات اخیر قیمت</h2><div id="history" class="history-list"><% history.forEach(item => { %><div class="history-row"><b><%= Number(item.price).toLocaleString('en-US') %> تومان</b><span><%= new Date(item.changed_at).toLocaleString('fa-IR') %></span></div><% }) %></div></section>
+    <footer>© TANK STAMAT</footer>
+  </main>
+  <script>
+    const fmt = n => Number(n).toLocaleString('en-US');
+    async function refresh() {
+      try {
+        const [stateRes, historyRes] = await Promise.all([fetch('/api/state'), fetch('/api/history')]);
+        const state = await stateRes.json(), history = await historyRes.json();
+        document.getElementById('price').textContent = fmt(state.price);
+        document.getElementById('updated').textContent = new Date(state.updatedAt).toLocaleString('fa-IR');
+        document.getElementById('history').innerHTML = history.map(x => '<div class="history-row"><b>' + fmt(x.price) + ' تومان</b><span>' + new Date(x.changed_at).toLocaleString('fa-IR') + '</span></div>').join('');
+      } catch (_) {}
+    }
+    setInterval(refresh, 10000);
+  </script>
+</body></html>
