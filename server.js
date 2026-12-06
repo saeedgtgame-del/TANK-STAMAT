@@ -101,13 +101,19 @@ app.post('/api/logout', adminOnly, (req, res, next) => {
 
 app.post('/api/price', adminOnly, async (req, res, next) => {
   try {
-    const raw = String(req.body.price || '').replace(/[٬,\s]/g, '');
-    if (!/^\d{1,15}$/.test(raw)) return res.status(400).render('admin', { loggedIn: true, error: 'قیمت باید یک عدد معتبر و غیرمنفی باشد.', message: null });
+    const raw = String(req.body.price || '').replace(/[٬,\\s]/g, '').replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    if (!/^\\d{1,15}$/.test(raw)) return res.status(400).render('admin', { loggedIn: true, error: 'قیمت باید یک عدد معتبر و غیرمنفی باشد.', message: null });
     const price = raw;
-    await pool.query('BEGIN');
-    await pool.query('UPDATE app_settings SET price = $1, updated_at = NOW() WHERE id = 1', [price]);
-    await pool.query('INSERT INTO price_history (price) VALUES ($1)', [price]);
-    await pool.query('COMMIT');
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query('UPDATE app_settings SET price = $1, updated_at = NOW() WHERE id = 1', [price]);
+      await client.query('INSERT INTO price_history (price) VALUES ($1)', [price]);
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally { client.release(); }
     res.render('admin', { loggedIn: true, error: null, message: 'قیمت با موفقیت برای همه کاربران به‌روزرسانی شد.' });
   } catch (e) {
     await pool.query('ROLLBACK').catch(() => {});
